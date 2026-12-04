@@ -42,9 +42,6 @@ public class BluetoothServerManager extends Thread {
     // volatile: la cambia el hilo principal (botón CLOSE) y la lee este hilo
     private volatile boolean cerrar = false;
 
-    // ============================================================
-    //  CONSTRUCTOR. Se llama IGUAL que la clase
-    // ============================================================
     @SuppressLint("MissingPermission")
     public BluetoothServerManager(BluetoothAdapter bluetoothAdapter, Handler handler) {
         this.handlerNetworkExecutorResult = handler;
@@ -56,10 +53,10 @@ public class BluetoothServerManager extends Thread {
         }
     }
 
-    // ============================================================
+    // =========================================================
     //  MENSAJES A LA PANTALLA
     //  Este hilo NO puede tocar la interfaz: envía un Message al Handler
-    // ============================================================
+    // ==========================================================
     private void showDisplayMessage(String texto) {
         Message msg = new Message();
         msg.arg1 = MSG_DATOS;
@@ -74,9 +71,6 @@ public class BluetoothServerManager extends Thread {
         handlerNetworkExecutorResult.sendMessage(msg);
     }
 
-    // ============================================================
-    //  RUN: lo que hace el hilo al arrancar con start()
-    // ============================================================
     @SuppressLint("MissingPermission")
     @Override
     public void run() {
@@ -105,9 +99,9 @@ public class BluetoothServerManager extends Thread {
         Log.d(TAG, "Hilo del servidor terminado");
     }
 
-    // ============================================================
+    // ======================================================
     //  ATENDER AL CLIENTE CONECTADO
-    // ============================================================
+    // =========================================================
     private void manageConnectedSocket(BluetoothSocket socket) {
         try {
             inputStream = socket.getInputStream();
@@ -133,8 +127,8 @@ public class BluetoothServerManager extends Thread {
     }
 
     // ============================================================
-    //  ENVIAR AL CLIENTE (no viene en las diapositivas)
-    // ============================================================
+    //  ENVIAR AL CLIENTE
+    // ==========================================================
     public boolean enviar(String texto) {
         if (outputStream == null) return false;
         try {
@@ -147,8 +141,7 @@ public class BluetoothServerManager extends Thread {
         }
     }
 
-    // ============================================================
-    //  CERRAR TODO (no viene en las diapositivas)
+    // ===========================================================
     //  Cerrar los sockets desbloquea accept() y read() con una IOException
     // ============================================================
     public void cancelar() {

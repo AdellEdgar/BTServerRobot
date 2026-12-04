@@ -31,12 +31,11 @@ import android.os.Message;
 
 public class MainActivity extends AppCompatActivity {
 
-    // Etiqueta para el Logcat (filtro: tag:Servidor)
     private static final String TAG = "Servidor";
 
-    // =================================================================
+    // ==========================================================
     //  INTERFAZ
-    // =================================================================
+    // ========================================================
     TextView BT_Name_TextView;               // nombre del Bluetooth de este móvil
     TextView BT_MAC_TextView;                // MAC del Bluetooth de este móvil
     Button acceptConnectionButton;           // empezar a esperar conexiones
@@ -46,12 +45,12 @@ public class MainActivity extends AppCompatActivity {
     EditText sendTextEditText;               // lo que escribimos para enviar
     Button sendTextButton;                   // enviar al cliente
 
-    // =================================================================
+    // ======================================================
     //  BLUETOOTH
-    // =================================================================
+    // =========================================================
     private static final int REQUEST_BT_PERMISSIONS = 777;   // código de la petición de permisos
     BluetoothAdapter mBluetoothAdapter;                       // el Bluetooth de ESTE móvil
-    private ActivityResultLauncher<Intent> enableBtLauncher;  // aviso "¿Activar el Bluetooth?"
+    private ActivityResultLauncher<Intent> enableBtLauncher;  // aviso ¿Activar el Bluetooth?
     private BluetoothServerManager btServerManager;   // el hilo del servidor
     private Handler handlerNetworkExecutorResult;     // recibe los mensajes del hilo
     private ActivityResultLauncher<Intent> discoverableLauncher;   // aviso "¿Hacer visible?"
@@ -71,7 +70,6 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        // ----- 1. Enlazar las variables con el XML  -----
         BT_Name_TextView            = findViewById(R.id.BT_Name_TextView);
         BT_MAC_TextView             = findViewById(R.id.BT_MAC_TextView);
         acceptConnectionButton      = findViewById(R.id.acceptConnectionButton);
@@ -81,11 +79,9 @@ public class MainActivity extends AppCompatActivity {
         sendTextEditText            = findViewById(R.id.sendTextEditText);
         sendTextButton              = findViewById(R.id.sendTextButton);
 
-        // ----- 2. Estado inicial -----
         estadoNoConectado();
 
-        // ----- 3. Preparar el lanzador para encender el Bluetooth -----
-        // Se registra en onCreate, ANTES de que se muestre la pantalla
+        // Lanzador para encender el Bluetooth
         enableBtLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
@@ -99,9 +95,8 @@ public class MainActivity extends AppCompatActivity {
                 }
         );
 
-        // ----- Lanzador para hacer visible el móvil -----
-        // OJO: aquí el resultCode NO es RESULT_OK. Es el número de segundos
-        // que será visible, o RESULT_CANCELED si el usuario dice que no
+        // Lanzador para hacer visible el móvil
+        // el resultCode es el número de segundos que será visible, o RESULT_CANCELED si el usuario dice que no
         discoverableLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
@@ -113,9 +108,8 @@ public class MainActivity extends AppCompatActivity {
                 }
         );
 
-        // ----- Handler: el "buzón" donde el hilo deja sus mensajes -----
-        // Looper.getMainLooper() → handleMessage se ejecuta en el hilo PRINCIPAL,
-        // el único que puede tocar la interfaz
+        // Handler: el buzón donde el hilo deja sus mensajes -----
+        // Looper.getMainLooper() → handleMessage se ejecuta en el hilo PRINCIPAL, el único que puede tocar la interfaz
         handlerNetworkExecutorResult = new Handler(Looper.getMainLooper()) {
             @Override
             public void handleMessage(Message msg) {
@@ -133,7 +127,7 @@ public class MainActivity extends AppCompatActivity {
         closeConnectionButton.setOnClickListener(v -> closeConnection());
         sendTextButton.setOnClickListener(v -> sendText());
 
-        // ----- 4. Obtener el Bluetooth del móvil -----
+        // Obtener el Bluetooth del móvil -----
         mBluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
         if (mBluetoothAdapter == null) {
             Toast.makeText(this, "Device does not support Bluetooth", Toast.LENGTH_SHORT).show();
@@ -141,7 +135,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        // ----- 5. Comprobar permisos y si está encendido -----
+        // Comprobar permisos y si está encendido -----
         comprobarBluetooth();
     }
 
@@ -149,10 +143,7 @@ public class MainActivity extends AppCompatActivity {
     //  BOTONES
     // =================================================================
 
-    /*
-     * ACCEPT: crea el hilo del servidor y lo arranca.
-     * Un Thread solo se puede arrancar UNA vez, así que se crea uno nuevo en cada ACCEPT.
-     */
+    // Crea el hilo del servidor y lo arranca.
     private void acceptConnection() {
         if (btServerManager == null) {
             btServerManager = new BluetoothServerManager(mBluetoothAdapter, handlerNetworkExecutorResult);
@@ -168,20 +159,15 @@ public class MainActivity extends AppCompatActivity {
         estadoConectado();
     }
 
-    /*
-     * CLOSE: cierra los sockets (desbloquea accept/read) y el hilo termina.
-     */
     private void closeConnection() {
         if (btServerManager != null) {
             btServerManager.cancelar();
-            btServerManager = null;   // el siguiente ACCEPT creará un hilo nuevo
+            btServerManager = null;
         }
         estadoNoConectado();
     }
 
-    /*
-     * SEND: envía el texto escrito al cliente. No viene en las diapositivas.
-     */
+    //SEND: envía el texto escrito al cliente.
     private void sendText() {
         String texto = sendTextEditText.getText().toString().trim();
         if (texto.isEmpty()) return;
@@ -197,9 +183,8 @@ public class MainActivity extends AppCompatActivity {
     // =================================================================
     //  PERMISOS Y ESTADO DEL BLUETOOTH
     // =================================================================
-
     /*
-     * 1. ¿Tenemos CONNECT y ADVERTISE? Si no, se piden los dos a la vez.
+     * 1. ¿Tengo CONNECT y ADVERTISE? Si no, se piden los dos a la vez.
      * 2. ¿Está encendido? Si no, se pide al usuario que lo encienda.
      */
     private void comprobarBluetooth() {
@@ -223,7 +208,6 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // ¿Están concedidos los dos permisos?
     private boolean tienePermisos() {
         return ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT)
                 == PackageManager.PERMISSION_GRANTED
@@ -233,7 +217,7 @@ public class MainActivity extends AppCompatActivity {
 
     /*
      * Respuesta al aviso de permisos. Como se piden dos, grantResults tiene dos
-     * resultados: hay que comprobar que estén concedidos TODOS.
+     * resultados: hay que comprobar que estén concedidos los dos.
      */
     @Override
     public void onRequestPermissionsResult(int requestCode,
@@ -267,7 +251,7 @@ public class MainActivity extends AppCompatActivity {
     @SuppressLint({"MissingPermission", "HardwareIds"})
     private void showBT_MAC_NAME() {
         String BT_name = mBluetoothAdapter.getName();
-        String BT_MAC = mBluetoothAdapter.getAddress();   // desde Android 6 devuelve 02:00:00:00:00:00
+        String BT_MAC = mBluetoothAdapter.getAddress();
         BT_Name_TextView.setText("BT Name: " + BT_name);
         BT_MAC_TextView.setText("BT MAC: " + BT_MAC);
         Log.d(TAG, "Nombre: " + BT_name + "  MAC: " + BT_MAC);
@@ -277,10 +261,7 @@ public class MainActivity extends AppCompatActivity {
     //  ESTADOS DE LA INTERFAZ
     // =================================================================
 
-    /*
-     * Sin conexión: solo se puede pulsar ACCEPT.
-     * Lo usaremos al arrancar y al cerrar la conexión.
-     */
+    //Sin conexión: solo se puede pulsar ACCEPT.
     private void estadoNoConectado() {
         acceptConnectionButton.setEnabled(true);
         closeConnectionButton.setEnabled(false);
@@ -290,10 +271,7 @@ public class MainActivity extends AppCompatActivity {
         Log.d(TAG, "Estado: NOT CONNECTED");
     }
 
-    /*
-     * Esperando o conectado: ACCEPT desactivado, el resto activado.
-     * Lo usaremos al pulsar ACCEPT.
-     */
+    //Esperando o conectado: ACCEPT desactivado, el resto activado.
     private void estadoConectado() {
         acceptConnectionButton.setEnabled(false);
         closeConnectionButton.setEnabled(true);
